@@ -72,7 +72,19 @@ docker compose exec db createdb -U escrow escrow_test
 TEST_DATABASE_URL=postgres://escrow:escrow@localhost:5433/escrow_test npm test
 ```
 
+## Deployment
+
+Every push to `main` that passes the tests is deployed to one EC2 server in Stockholm.
+
+- `infra/stack.yaml` is the CloudFormation template: server, fixed IP, firewall and IAM roles. `infra/budget.yaml` adds a budget alert.
+- GitHub Actions builds the image, then signs in to AWS with OIDC. No AWS key is stored, and the role can only run one deploy command on one server.
+- `deploy/compose.yaml` runs the API, PostgreSQL and Caddy, which handles HTTPS.
+- If the new version is not healthy, the server goes back to the previous one.
+- There is no SSH port. Access is through AWS Session Manager.
+
 ## Known limits
+
+- The database runs on the same server and has no backups. Real money would need a managed database such as RDS.
 
 - One API key has full access. There are no per-user permissions.
 - All escrows in a currency update one shared holding account, so they queue on its row lock.

@@ -1,0 +1,24 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Escrow Ledger - monthly budget alert. Deploy in us-east-1, where AWS Budgets lives.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    NoEcho: true
+
+Resources:
+  Budget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: escrow-ledger-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 15, Unit: USD }
+        # Count usage before credits are applied. Otherwise the alert stays silent while credits pay.
+        CostTypes: { IncludeCredit: false, IncludeRefund: false }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 120 }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
