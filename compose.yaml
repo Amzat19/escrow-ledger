@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: escrow
+      POSTGRES_PASSWORD: escrow
+      POSTGRES_DB: escrow
+    # 5433, so it does not clash with a PostgreSQL installed on the machine.
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "escrow", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://escrow:escrow@db:5432/escrow
+      API_KEY: local-dev-api-key-change-me
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes:
+  db-data:
