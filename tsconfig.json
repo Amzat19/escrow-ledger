@@ -10,5 +10,5 @@
     "types": ["node"],
     "outDir": "dist"
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "web", "vitest.config.ts"]
 }

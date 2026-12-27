@@ -62,6 +62,16 @@ Each request has the header `X-Signature: t=<unix time>,v1=<hex>`, where `v1` is
 Delivery is at least once and order is not guaranteed, so receivers should ignore an event `id` they have already seen.
 An event is tried up to 8 times with growing delays.
 
+## Demo page
+
+`web/` is a small page that lets anyone hold, release and refund pretend money, and try to break the rules above.
+A Netlify function in `web/functions/demo.ts` keeps the API key on the server and allows only four actions, limited to 60 requests a minute per visitor.
+
+```sh
+docker compose up -d   # the API
+npm run dev:web        # the page, on http://localhost:8888
+```
+
 ## Tests
 
 The tests use a real PostgreSQL database and delete everything in it, so point them at an empty one.

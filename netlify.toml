@@ -1,0 +1,15 @@
+[build]
+  publish = "web/public"
+  functions = "web/functions"
+  # Skip the deploy when a commit does not touch the demo page.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- web netlify.toml"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

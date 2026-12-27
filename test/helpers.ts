@@ -8,7 +8,7 @@ const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error('Set TEST_DATABASE_URL to an empty database. The tests delete all data in it.');
 
 export const db = createPool(url);
-const API_KEY = 'test-only-api-key';
+export const API_KEY = 'test-only-api-key';
 export const app = createApp({ db, apiKey: API_KEY, logger: pino({ level: 'silent' }) });
 
 export async function resetDb() {

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escrow Ledger demo</title>
+  <meta name="description" content="Pay for a job into escrow, release it when the work is done, and see both bank-style statements update from a real double-entry ledger.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <span class="brand"><img src="icon.svg" alt="" width="28" height="28">Escrow Ledger</span>
+      <span class="demo-tag">Demo money</span>
+      <button type="button" class="link" id="reset">Start again</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Pay now, release when the work is done</h1>
+      <p>Amaka is hiring Tunde, a carpenter. She pays into escrow so he knows the money is there, and he gets it when she is happy with the job. You are Amaka.</p>
+    </div>
+
+    <section class="panel wallets" aria-label="Balances">
+      <dl>
+        <div class="buyer">
+          <dt><span class="avatar" aria-hidden="true">AO</span><span><b>Amaka Obi</b><small>You, the customer</small></span></dt>
+          <dd id="buyer"></dd>
+        </div>
+        <div class="held">
+          <dt><span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7.5 11V8a4.500 4.500 0 0 1 9 0v3"/><rect x="5" y="11" width="14" height="9" rx="1.500" fill="currentColor"/></svg></span><span><b>Held in escrow</b><small>Neither side can spend it</small></span></dt>
+          <dd id="held"></dd>
+        </div>
+        <div class="seller">
+          <dt><span class="avatar" aria-hidden="true">TB</span><span><b>Tunde Bakare</b><small>Carpenter</small></span></dt>
+          <dd id="seller"></dd>
+        </div>
+      </dl>
+      <div class="bar" id="bar" aria-hidden="true"><i class="buyer"></i><i class="held"></i><i class="seller"></i></div>
+    </section>
+
+    <div class="columns">
+      <section aria-labelledby="jobs-title">
+        <h2 id="jobs-title">Your jobs with Tunde</h2>
+        <ul id="jobs" class="panel jobs"></ul>
+      </section>
+
+      <section aria-labelledby="statement-title">
+        <div class="statement-head">
+          <h2 id="statement-title">Statement</h2>
+          <fieldset class="switch">
+            <legend class="sr">Whose statement</legend>
+            <label><input type="radio" name="who" value="buyer" checked><span>Amaka</span></label>
+            <label><input type="radio" name="who" value="seller"><span>Tunde</span></label>
+          </fieldset>
+        </div>
+        <div class="panel">
+          <table>
+            <thead><tr><th>Details</th><th class="num">Amount</th></tr></thead>
+            <tbody id="entries"></tbody>
+          </table>
+          <p class="empty" id="empty"></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="break" aria-labelledby="break-title">
+      <h2 id="break-title">Try to break it</h2>
+      <p>These are common ways payment systems lose money. Each button sends real requests to the API and shows its answers.</p>
+      <ul class="panel attacks">
+        <li>
+          <div><h3>Pay twice by accident</h3><p>Send one ₦10,000 payment two times at once, as a bad connection would.</p></div>
+          <button type="button" data-attack="twice">Send it twice</button>
+          <ol class="answers" aria-live="polite"></ol>
+        </li>
+        <li>
+          <div><h3>Spend money you don’t have</h3><p>Try to pay ₦1 more than Amaka’s balance.</p></div>
+          <button type="button" data-attack="overspend">Overspend</button>
+          <ol class="answers" aria-live="polite"></ol>
+        </li>
+        <li>
+          <div><h3>Release and refund together</h3><p>Hold ₦10,000, then send both decisions at the same moment.</p></div>
+          <button type="button" data-attack="race">Send both</button>
+          <ol class="answers" aria-live="polite"></ol>
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Amaka and Tunde are made up, and so is the money. The payments API and its double-entry ledger are real. Built by Amzat Sheriff with Node.js, TypeScript and PostgreSQL. <a href="https://github.com/Amzat19/escrow-ledger">Read the source on GitHub</a></p>
+    </footer>
+  </main>
+
+  <dialog id="receipt" aria-labelledby="receipt-title">
+    <h2 id="receipt-title"></h2>
+    <p class="receipt-amount" id="receipt-amount"></p>
+    <dl id="receipt-rows"></dl>
+    <p class="receipt-note">Demo receipt. No real money moved.</p>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
+  <p class="toast" id="status" role="status"></p>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
